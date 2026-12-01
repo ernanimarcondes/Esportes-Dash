@@ -176,7 +176,7 @@ final class SportsHomeView extends RacingHomeView {
                 logo(c,g.homeLogo,g.homeAbbr,b.left+24,y+43,66);logo(c,g.awayLogo,g.awayAbbr,b.right-90,y+43,66);
                 text(c,fit(g.home,28,172,true),b.left+104,y+84,28,WHITE,true);
                 right(c,fit(g.away,28,172,true),b.right-104,y+84,28,WHITE,true);
-                String middle=g.complete||g.state.equals("in")?g.homeScore+"  –  "+g.awayScore:g.timeValid?time.format(new Date(g.at)):"A definir";
+                String middle=g.complete||g.state.equals("in")?DayGames.score(g,"  –  "):g.timeValid?time.format(new Date(g.at)):"A definir";
                 center(c,middle,b.centerX(),y+84,34,WHITE,true);
                 String below=gameStatus(g);
                 if(!below.isEmpty())center(c,fit(below,18,b.width()-48,false),b.centerX(),y+132,18,MUTED,false);

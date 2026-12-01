@@ -44,8 +44,15 @@ abstract class RacingHomeView extends View implements HomeData.Listener {
         new AlertDialog.Builder(activity).setTitle("Ajustes / Esportes Dash").setItems(new String[]{"Tela inicial e modo Original","Configurações da TV","Sobre o Esportes Dash"},(dialog,index)->{
             if(index==0)activity.startActivity(new Intent(activity,SettingsActivity.class).putExtra("dashboard_profiles",true));
             else if(index==1)HomeApps.open(activity,HomeApps.action(HomeApps.SETTINGS,HomeApps.TOP_SETTINGS,"Configurações","settings"),null);
-            else new AlertDialog.Builder(activity).setTitle("Esportes Dash").setMessage("Painel de esportes baseado no Free My TV, de simbasjungles e colaboradores, e na adaptação TV-Dashboard.\n\nDados: ESPN e Jolpica F1. Clima: Open-Meteo. Circuitos: bacinger/f1-circuits.\n\nFontes públicas, com atualização periódica. O modo Original mantém o retorno à tela de fábrica.").setPositiveButton("FECHAR",null).show();
+            else showAbout();
         }).show();
+    }
+    private void showAbout(){
+        String version="";
+        try{version=activity.getPackageManager().getPackageInfo(activity.getPackageName(),0).versionName;}catch(Exception ignored){}
+        new AlertDialog.Builder(activity).setTitle(Prefs.dashboardName()+" · "+version)
+                .setMessage("Baseado no Free My TV, de simbasjungles e colaboradores, e na adaptação TV-Dashboard.\n\nDados esportivos: ESPN e Jolpica F1. Clima: Open-Meteo. Mapas e logos: fontes e titulares indicados nos créditos do projeto.\n\nA atualização é periódica e os intervalos variam por tela e fonte. Os dados podem atrasar ou ficar indisponíveis; a última resposta válida é preservada. Horários de Brasília.\n\nOriginal continua disponível nas configurações do Free My TV para retornar à tela de fábrica.")
+                .setPositiveButton("FECHAR",null).show();
     }
     protected void showAgenda(int ignored){
         SimpleDateFormat format=new SimpleDateFormat("EEE dd/MM · HH:mm",new Locale("pt","BR"));format.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));

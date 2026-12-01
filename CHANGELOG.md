@@ -1,5 +1,14 @@
 # Alterações
 
+## 1.6.1 — 2026-11-30
+
+- Calendários de NBA, NHL e MLB reduzidos de seis horas para 30 minutos; placares de hoje e amanhã priorizados na fila de consultas.
+- Jogos de dias anteriores ainda pendentes/em andamento mantêm atualização de cinco minutos; respostas regressivas não substituem placares conhecidos e correções oficiais posteriores continuam aceitas.
+- Recuperação dos temporizadores após recuo do relógio e revalidação de respostas HTTP.
+- Apresentação uniforme quando a fonte ainda não informa placar; marcas e escudos dos playoffs desenhados sem uma segunda redução.
+- Sobre usa a versão instalada e os créditos atuais. Novos testes de atualização e leitura segura de feeds públicos.
+- APK público atualizado com a assinatura da distribuição anterior; configurações pessoais e chaves permanecem fora da publicação.
+
 ## 1.6.0 — 2026-11-27
 
 - Nova aba Playoffs no final dos painéis NBA, NFL, NHL e MLB, preservando Visão geral, classificações, Jogos e Resultados.

@@ -45,7 +45,7 @@ final class LeaguePlayoffsScreen {
     private void conferenceHeading(Canvas c,int side,float cy){
         String name=LeaguePlayoffs.sideName(league,side).toUpperCase(Locale.ROOT);float font=league.equals("mlb")?30:40;
         if(side==0)text(c,name,145,baseline(cy,font,true),font,colors[side],true);else right(c,name,1774,baseline(cy,font,true),font,colors[side],true);
-        Bitmap source=conference[side];if(source==null)return;int size=pixels(c,64);if(conferenceRaster[side]==null||conferenceSize[side]!=size){conferenceRaster[side]=ShieldRasterizer.reduce(source,size);conferenceSize[side]=size;}
+        Bitmap source=conference[side];if(source==null)return;float fit=Math.min(64f/source.getWidth(),54f/source.getHeight());int size=pixels(c,Math.max(source.getWidth(),source.getHeight())*fit);if(conferenceRaster[side]==null||conferenceSize[side]!=size){conferenceRaster[side]=ShieldRasterizer.reduce(source,size);conferenceSize[side]=size;}
         float x=side==0?58:1798;image(c,conferenceRaster[side],new RectF(x,cy-27,x+64,cy+27));
     }
     private void firstLinks(Canvas c,boolean nba,boolean mlb){p.setColor(EDGE);p.setStrokeWidth(1.5f);
@@ -96,7 +96,12 @@ final class LeaguePlayoffsScreen {
     }
     private static Bitmap crop(Bitmap image){if(image==null)return null;int w=image.getWidth(),h=image.getHeight(),l=w,r=-1,t=h,b=-1;int[] a=new int[w*h];image.getPixels(a,0,w,0,0,w,h);for(int y=0;y<h;y++)for(int x=0;x<w;x++)if((a[y*w+x]>>>24)>8){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}return r<l?image:Bitmap.createBitmap(image,l,t,r-l+1,b-t+1);}
     private int pixels(Canvas c,float size){float[] m=new float[9];c.getMatrix().getValues(m);return Math.max(1,Math.round(size*Math.abs(m[0])));}
-    private void image(Canvas c,Bitmap image,RectF b){float ratio=Math.min(b.width()/image.getWidth(),b.height()/image.getHeight()),w=image.getWidth()*ratio,h=image.getHeight()*ratio;p.setColor(Color.WHITE);p.setFilterBitmap(true);c.drawBitmap(image,null,new RectF(b.centerX()-w/2,b.centerY()-h/2,b.centerX()+w/2,b.centerY()+h/2),p);}
+    private void image(Canvas c,Bitmap image,RectF b){
+        float[] matrix=new float[9];c.getMatrix().getValues(matrix);float scale=Math.max(.01f,Math.abs(matrix[Matrix.MSCALE_X]));
+        float x=(Math.round(b.centerX()*scale+matrix[Matrix.MTRANS_X]-image.getWidth()/2f)-matrix[Matrix.MTRANS_X])/scale;
+        float y=(Math.round(b.centerY()*scale+matrix[Matrix.MTRANS_Y]-image.getHeight()/2f)-matrix[Matrix.MTRANS_Y])/scale;
+        p.setColor(Color.WHITE);p.setFilterBitmap(true);c.drawBitmap(image,null,new RectF(x,y,x+image.getWidth()/scale,y+image.getHeight()/scale),p);
+    }
     private float baseline(float cy,float size,boolean strong){p.setTypeface(strong?bold:normal);p.setTextSize(size);Paint.FontMetrics f=p.getFontMetrics();return cy-(f.ascent+f.descent)/2;}
     private void fill(Canvas c,RectF b,int color,float radius){p.setStyle(Paint.Style.FILL);p.setColor(color);c.drawRoundRect(b,radius,radius,p);}
     private void border(Canvas c,RectF b,int color,float width){p.setStyle(Paint.Style.STROKE);p.setColor(color);p.setStrokeWidth(width);c.drawRoundRect(b,10,10,p);p.setStyle(Paint.Style.FILL);}

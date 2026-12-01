@@ -100,7 +100,7 @@ final class SportsData {
         long now=System.currentTimeMillis();
         for(SportsFeedParser.Table table:tables(league))for(SportsFeedParser.Row team:table.rows){
             Snapshot saved=teamCalendars.get(league+":"+team.id);
-            if(saved==null||now-saved.at>=6*3600000L)fetchTeamCalendar(league,team.id);
+            if(saved==null||SportsUpdates.due(now,saved.at,SportsUpdates.CALENDAR))fetchTeamCalendar(league,team.id);
         }
     }
     List<SportsFeedParser.Game> leagueGames(String league,boolean results){
@@ -152,7 +152,7 @@ final class SportsData {
         return SportsFeedParser.scoreboard(league,root,System.currentTimeMillis());
     }
     private void refreshNFLRounds(){
-        NFLRounds saved=nflRounds;if(saved!=null&&System.currentTimeMillis()-saved.current.at<5*60000L)return;
+        NFLRounds saved=nflRounds;if(saved!=null&&!SportsUpdates.due(System.currentTimeMillis(),saved.current.at,SportsUpdates.CURRENT))return;
         String task="nfl-rounds";if(!begin(task))return;
         feeds.execute(()->{try{
             String base="https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard";
@@ -164,7 +164,7 @@ final class SportsData {
             }
             NFLRounds.Round current=NFLRounds.parse(body,System.currentTimeMillis()),previous=saved==null?null:saved.previous;
             if(current.previous==null)previous=null;
-            else if(previous==null||!current.previous.same(previous.ref)||System.currentTimeMillis()-previous.at>=30*60000L){
+            else if(previous==null||!current.previous.same(previous.ref)||SportsUpdates.due(System.currentTimeMillis(),previous.at,SportsUpdates.HISTORY)){
                 try{NFLRounds.Round fetched=NFLRounds.parse(get(base+"?"+current.previous.query()),System.currentTimeMillis());if(!fetched.ref.same(current.previous))throw new IOException("Unexpected NFL week");previous=fetched;}
                 catch(Exception error){if(previous==null||!current.previous.same(previous.ref))previous=null;}
             }
@@ -177,7 +177,7 @@ final class SportsData {
     void requestLeaguePlayoffs(String league){if(LeaguePlayoffs.supported(league)){playoffsRequested.add(league);refreshLeaguePlayoffs(league);}}
     private void refreshLeaguePlayoffs(String league){
         if(closed||!cacheLoaded)return;LeaguePlayoffs.Snapshot saved=leaguePlayoffs.get(league);long now=System.currentTimeMillis();
-        if(saved!=null&&now-saved.at<(saved.provisional?15:5)*60000L)return;
+        if(saved!=null&&!SportsUpdates.due(now,saved.at,(saved.provisional?15:5)*60000L))return;
         String task="playoffs-"+league;if(!begin(task))return;
         feeds.execute(()->{try{
             String sport=league.equals("nba")?"basketball":league.equals("nhl")?"hockey":"baseball";
@@ -202,7 +202,7 @@ final class SportsData {
     void requestNFLPlayoffs(){nflPlayoffsRequested=true;refreshNFLPlayoffs();}
     private void refreshNFLPlayoffs(){
         if(closed||!cacheLoaded)return;NFLPlayoffs.Snapshot saved=nflPlayoffs;
-        if(saved!=null&&System.currentTimeMillis()-saved.at<5*60000L)return;
+        if(saved!=null&&!SportsUpdates.due(System.currentTimeMillis(),saved.at,SportsUpdates.CURRENT))return;
         String task="nfl-playoffs";if(!begin(task))return;
         feeds.execute(()->{try{
             String base="https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard";
@@ -224,7 +224,7 @@ final class SportsData {
         for(Snapshot s:snapshots.values())for(SportsFeedParser.Game g:s.games){
             if(g.at<=0||!SportsFeedParser.featured(g,clubs))continue;
             boolean include=recent?SportsFeedParser.isRecent(g,now):SportsFeedParser.isToday(g,now);
-            if(!include)continue;SportsFeedParser.Game old=unique.get(g.id);if(old==null||g.fetched>old.fetched)unique.put(g.id,g);
+            if(!include)continue;SportsFeedParser.Game old=unique.get(g.id);if(old==null||LeaguePanelModel.newer(g,old))unique.put(g.id,g);
         }
         List<SportsFeedParser.Game> sorted=new ArrayList<>(unique.values());
         // Stable chronological order across every competition, including completed games.
@@ -234,30 +234,31 @@ final class SportsData {
 
     void refresh(){
         if(closed||!cacheLoaded)return;long now=System.currentTimeMillis();LocalDate today=LocalDate.now(ZONE);
+        // Current scoreboards go ahead of standings and multi-page F1/history work.
+        for(int offset:SportsUpdates.SCOREBOARD_DAYS){
+            String date=today.plusDays(offset).format(DateTimeFormatter.BASIC_ISO_DATE);
+            for(String source:SportsFeedParser.SCORE_KEYS){String key=source+"-"+date;Snapshot s=snapshots.get(key);
+                if(s==null||SportsUpdates.due(now,s.at,SportsUpdates.scoreboardInterval(offset>=0,s.games,now))||(source.equals("soccer")&&s.games.stream().anyMatch(g->!g.goalDetailsParsed)))fetchGames(source,date,key);}
+        }
         for(String key:SportsFeedParser.TABLE_KEYS){List<SportsFeedParser.Table> list=tables(key);long at=list.isEmpty()?0:list.get(0).at;
-            if(now-at>15*60000L)fetchTable(key);}
+            if(SportsUpdates.due(now,at,15*60000L))fetchTable(key);}
         for(String kind:new String[]{"driver","constructor"}){List<SportsFeedParser.Table> list=tables("f1-"+kind+"s");
-            if(list.isEmpty()||now-list.get(0).at>15*60000L)fetchF1(kind);}
+            if(list.isEmpty()||SportsUpdates.due(now,list.get(0).at,15*60000L))fetchF1(kind);}
         List<SportsFeedParser.Table> driverTables=tables("f1-drivers");
         if(!driverTables.isEmpty()){
             String season=driverTables.get(0).season;
-            if(f1Stats==null||!f1Stats.season.equals(season)||now-f1Stats.at>15*60000L||f1Results==null||!f1Results.hasLapData||!f1Results.season.equals(season))fetchF1Stats(season);
-        }
-        for(int offset=-3;offset<=1;offset++){
-            String date=today.plusDays(offset).format(DateTimeFormatter.BASIC_ISO_DATE);long ttl=offset>=0?5*60000L:30*60000L;
-            for(String source:SportsFeedParser.SCORE_KEYS){String key=source+"-"+date;Snapshot s=snapshots.get(key);
-                if(s==null||now-s.at>ttl||(source.equals("soccer")&&s.games.stream().anyMatch(g->!g.goalDetailsParsed)))fetchGames(source,date,key);}
+            if(f1Stats==null||!f1Stats.season.equals(season)||SportsUpdates.due(now,f1Stats.at,15*60000L)||f1Results==null||!f1Results.hasLapData||!f1Results.season.equals(season))fetchF1Stats(season);
         }
         snapshots.keySet().removeIf(k->{try{return LocalDate.parse(k.substring(k.lastIndexOf('-')+1),DateTimeFormatter.BASIC_ISO_DATE).isBefore(today.minusDays(3));}catch(Exception e){return true;}});
     }
     private boolean begin(String key){long now=System.currentTimeMillis();Long last=attempts.get(key);
-        if(closed||(last!=null&&now-last<5*60000L)||!pending.add(key))return false;attempts.put(key,now);return true;}
+        if(closed||(last!=null&&!SportsUpdates.due(now,last,SportsUpdates.CURRENT))||!pending.add(key))return false;attempts.put(key,now);return true;}
     private void fetchTable(String key){String task="table-"+key;if(!begin(task))return;
         feeds.execute(()->{try{
             String url="https://site.api.espn.com/apis/v2/sports/"+path(key)+"/standings";
             if(key.equals("mlb"))url+="?season="+LocalDate.now(ZONE).getYear()+"&seasontype=2";
             List<SportsFeedParser.Table> parsed=SportsFeedParser.standings(key,get(url),System.currentTimeMillis());
-            tables.put(key,parsed);failed.remove(task);save();
+            tables.put(key,parsed);failed.remove(task);save();android.util.Log.i("SportsData","Updated standings: "+key);
         }catch(Exception e){failed.add(task);android.util.Log.w("SportsData","Table unavailable: "+key);}
             finally{pending.remove(task);notifyDataChanged();}});
     }
@@ -316,7 +317,8 @@ final class SportsData {
             String url="https://site.api.espn.com/apis/site/v2/sports/"+(source.equals("soccer")?"soccer/all":path(source))
                     +"/scoreboard?dates="+date+"&limit=1000&region=br";
             Snapshot s=new Snapshot();s.key=key;s.at=System.currentTimeMillis();s.games=SportsFeedParser.scoreboard(source,get(url),s.at);
-            snapshots.put(key,s);failed.remove(key);save();
+            Snapshot old=snapshots.get(key);if(old!=null)s.games=SportsUpdates.reconcile(s.games,old.games);
+            snapshots.put(key,s);failed.remove(key);save();android.util.Log.i("SportsData","Updated games: "+key+" count="+s.games.size());
         }catch(Exception e){failed.add(key);android.util.Log.w("SportsData","Schedule unavailable: "+key);}
             finally{pending.remove(key);notifyDataChanged();}});
     }
@@ -396,7 +398,7 @@ final class SportsData {
     private static String hash(String value) throws Exception {byte[] d=MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));StringBuilder out=new StringBuilder();for(int i=0;i<12;i++)out.append(String.format(Locale.ROOT,"%02x",d[i]&255));return out.toString();}
     private static String get(String url) throws Exception {return new String(bytes(url,5000000),StandardCharsets.UTF_8);}
     private static byte[] bytes(String address,int limit) throws Exception {HttpURLConnection conn=(HttpURLConnection)new URL(address).openConnection();
-        conn.setConnectTimeout(10000);conn.setReadTimeout(12000);conn.setRequestProperty("User-Agent","TV-Dashboard/1.5 sports profile");
+        conn.setUseCaches(false);conn.setRequestProperty("Cache-Control","no-cache");conn.setConnectTimeout(10000);conn.setReadTimeout(12000);conn.setRequestProperty("User-Agent","TV-Dashboard/1.5 sports profile");
         try{if(conn.getResponseCode()!=200)throw new IOException("Feed unavailable");return all(conn.getInputStream(),limit);}finally{conn.disconnect();}}
     private static String read(InputStream in)throws Exception{return new String(all(in,10000000),StandardCharsets.UTF_8);}
     private static byte[] all(InputStream input,int limit)throws Exception{try(InputStream in=input;ByteArrayOutputStream out=new ByteArrayOutputStream()){

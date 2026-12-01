@@ -8,13 +8,13 @@ Este é o projeto independente do painel esportivo. Para a base com Dash Pessoal
 
 ## Baixar e instalar
 
-Baixe **[Esportes-Dash-v1.6.0.apk](https://github.com/ernanimarcondes/Esportes-Dash/releases/download/v1.6.0/Esportes-Dash-v1.6.0.apk)** na [página da versão](https://github.com/ernanimarcondes/Esportes-Dash/releases/tag/v1.6.0). O APK é público, sem configurações pessoais, e dispensa compilação. Requer Android TV 8 ou superior; veja as orientações e limitações em **Compatibilidade e instalação** abaixo.
+Baixe **[Esportes-Dash-v1.6.1.apk](https://github.com/ernanimarcondes/Esportes-Dash/releases/download/v1.6.1/Esportes-Dash-v1.6.1.apk)** na [página da versão](https://github.com/ernanimarcondes/Esportes-Dash/releases/tag/v1.6.1). O APK é público, sem configurações pessoais, e dispensa compilação. Requer Android TV 8 ou superior; veja as orientações e limitações em **Compatibilidade e instalação** abaixo.
 
 Com a depuração habilitada e autorizada na sua TV, use o ADB oficial:
 
 ```text
 adb connect ENDERECO_DA_TV:5555
-adb install -r Esportes-Dash-v1.6.0.apk
+adb install -r Esportes-Dash-v1.6.1.apk
 ```
 
 Abra Free My TV → Home Screen → Esportes Dash. Configure sua cidade no aplicativo. Para voltar à tela de fábrica, selecione Original. As próximas versões públicas usarão a mesma chave de assinatura para permitir atualização sem desinstalar. APKs compilados por outras pessoas ou das variantes Free My TV e TV-Dashboard podem ter assinatura diferente: nesse caso, volte a Original antes de remover a variante anterior. Este APK público não substitui por atualização a instalação personalizada do autor.
@@ -44,6 +44,13 @@ Capturas reais da validação na TV em 27/11/2026. As imagens retratam aquele mo
 | --- | --- |
 | ![Chave NHL e Stanley Cup ilustrada](docs/images/nhl-playoffs.png) | ![Chave MLB, World Series e indicação de campeão](docs/images/mlb-playoffs.png) |
 
+## Correções da versão 1.6.1
+
+- Calendários por time de NBA, NHL e MLB consultados a cada 30 minutos.
+- Jogos de hoje e de amanhã têm prioridade na fila de consultas; partidas pendentes que atravessam a meia-noite mantêm consultas de cinco minutos.
+- Proteção contra respostas atrasadas que regressem jogos encerrados/em andamento para agendados; placares ausentes são apresentados sem inventar valores.
+- Escudos dos playoffs alinhados à resolução física, evitando uma segunda redução. A janela Sobre mostra a versão instalada e os créditos atuais.
+
 ## TV e entradas HDMI
 
 Na tela inicial, **TV / HDMI** abre o seletor de entradas. **TV · canais / antena** solicita os canais da televisão; cada HDMI abre a entrada correspondente, com o nome e o estado informados pelo aparelho. Entradas em espera continuam disponíveis para seleção. A disponibilidade dos canais depende da antena e da sintonia já configuradas na TV.
@@ -61,7 +68,7 @@ Na tela inicial, **TV / HDMI** abre o seletor de entradas. **TV · canais / ante
 - Relógio, data, clima da cidade configurada e atalhos para aplicativos, TV/HDMI e ajustes.
 - Escudos de futebol, seleções, NBA, NFL, NHL e MLB priorizam as versões da ESPN próprias para fundo escuro em todos os quadros, incluindo jogos do dia e resultados recentes. O original é usado como alternativa se a variante não estiver disponível. O carregador mantém o recorte transparente e a redução de alta qualidade para o tamanho real da tela, sem recolorir os escudos. Variantes antigas de Athletico-PR, New York Jets e Cleveland Guardians são evitadas para preservar as identidades atuais.
 
-As classificações de futebol, NBA, NFL, NHL e MLB, os dados de resultados/classificação de F1 e a programação das sessões de F1 são consultados aproximadamente a cada 15 minutos, enquanto o dashboard está aberto. Os jogos de hoje mantêm cinco minutos; os resultados de dias anteriores e o clima, 30 minutos.
+As classificações de futebol, NBA, NFL, NHL e MLB, os dados de resultados/classificação de F1 e a programação das sessões de F1 são consultados aproximadamente a cada 15 minutos, enquanto o dashboard está aberto. Os jogos de hoje mantêm cinco minutos; os resultados de dias anteriores e o clima, 30 minutos. Jogos de dias anteriores ainda em andamento ou com início passado sem confirmação são consultados a cada cinco minutos até a definição. Respostas atrasadas que regressem um jogo de encerrado/em andamento para agendado não substituem o placar já conhecido; correções mais recentes de placares finais continuam aceitas.
 
 Os tempos acima controlam a rotação visual. As consultas de dados são periódicas, com cache local e conservação da última resposta válida. Não é um serviço de placar em tempo real. Não há grade de transmissão de TV. A cobertura depende das fontes e pode ter jogos ausentes, dados indisponíveis ou programação alterada.
 
@@ -116,7 +123,7 @@ Selecione o quadro **NBA** ou **NFL** e pressione **OK**. No quadro compartilhad
 - **Resultados:** semana oficial anterior na NFL; na NBA, NHL e MLB, reúne o último confronto encerrado de cada time, mesmo que tenha ocorrido em datas diferentes, sem duplicar partidas compartilhadas.
 - Páginas de jogos e resultados mudam a cada 20 segundos quando necessário, sem botões de próxima página.
 - Logos originais das ligas em 500 px, recorte transparente e redução com tratamento de alfa para a resolução física da TV. Os escudos compartilham o carregador de alta qualidade e o cache dos demais quadros.
-- Consultas adicionais são feitas somente para a liga aberta. A semana atual da NFL e os placares de hoje são verificados a cada cinco minutos; a semana anterior da NFL é conservada por 30 minutos. Na NBA, NHL e MLB, os calendários dos times são consultados na abertura e conservados por seis horas; ficam em cache somente os dois últimos confrontos encerrados e até três confrontos atuais/futuros de cada time. Isso limita o processamento sem criar um recorte de datas. Os placares diários mais recentes complementam esse cache. Classificações mantêm 15 minutos. As identidades das semanas da NFL são persistidas no cache, sem inferi-las por intervalos de datas. Na MLB, durante o intervalo entre temporadas, a consulta combina a programação futura disponível com os jogos da última temporada regular e pós-temporada. Datas em outro ano mostram o ano abreviado. O cache antigo da NBA é migrado e calendários não substituem placares finais ou em andamento por um estado pré-jogo atrasado. A cobertura depende da fonte.
+- Consultas adicionais são feitas somente para a liga aberta. A semana atual da NFL e os placares de hoje são verificados a cada cinco minutos; a semana anterior da NFL é conservada por 30 minutos. Na NBA, NHL e MLB, os calendários dos times são consultados na abertura e conservados por 30 minutos; ficam em cache somente os dois últimos confrontos encerrados e até três confrontos atuais/futuros de cada time. Isso limita o processamento sem criar um recorte de datas. Os placares diários mais recentes complementam esse cache. Classificações mantêm 15 minutos. As identidades das semanas da NFL são persistidas no cache, sem inferi-las por intervalos de datas. Na MLB, durante o intervalo entre temporadas, a consulta combina a programação futura disponível com os jogos da última temporada regular e pós-temporada. Datas em outro ano mostram o ano abreviado. O cache antigo da NBA é migrado e calendários não substituem placares finais ou em andamento por um estado pré-jogo atrasado. A cobertura depende da fonte.
 
 ### Amostras da versão 1.5.0
 

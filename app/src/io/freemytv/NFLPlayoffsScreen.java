@@ -68,7 +68,10 @@ final class NFLPlayoffsScreen {
         if(conferencePixels!=pixels){conferenceRasters[0]=conferenceRasters[1]=null;conferencePixels=pixels;}
         if(conferenceRasters[index]==null)conferenceRasters[index]=ShieldRasterizer.reduce(source,pixels);
         float cx=afc?90:1830;p.setColor(Color.WHITE);p.setFilterBitmap(true);
-        c.drawBitmap(conferenceRasters[index],null,new RectF(cx-width/2,cy-height/2,cx+width/2,cy+height/2),p);
+        Bitmap image=conferenceRasters[index];
+        float x=(Math.round(cx*scale+matrix[Matrix.MTRANS_X]-image.getWidth()/2f)-matrix[Matrix.MTRANS_X])/scale;
+        float y=(Math.round(cy*scale+matrix[Matrix.MTRANS_Y]-image.getHeight()/2f)-matrix[Matrix.MTRANS_Y])/scale;
+        c.drawBitmap(image,null,new RectF(x,y,x+image.getWidth()/scale,y+image.getHeight()/scale),p);
     }
     private void connect(Canvas c,float divEdge,float finalEdge,float centerEdge){
         p.setColor(BORDER);p.setStrokeWidth(2);float direction=finalEdge>divEdge?1:-1,middle=divEdge+direction*12;

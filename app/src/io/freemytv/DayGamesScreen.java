@@ -82,7 +82,7 @@ final class DayGamesScreen {
             logo(c,game.homeLogo,game.homeAbbr,new RectF(x+190,y-20,x+216,y+6));
             text(c,fit(game.home,20,200,true),x+226,y,20,TEXT,true);
             boolean hasScore=game.complete||game.state.equals("in");
-            String score=hasScore?game.homeScore+" – "+game.awayScore:DayGames.status(game,System.currentTimeMillis());
+            String score=hasScore?DayGames.score(game," – "):DayGames.status(game,System.currentTimeMillis());
             if(hasScore&&game.note.startsWith("Pênaltis "))score+=" ("+game.note.substring(9)+")";
             float size=hasScore?22:16;p.setTypeface(bold);p.setTextSize(size);if(p.measureText(score)>112)size=Math.max(12,size*112/p.measureText(score));
             int scoreColor=!game.complete&&game.state.equals("in")?GREEN:DayGames.unavailable(game)?AMBER:hasScore?TEXT:MUTED;
@@ -106,7 +106,7 @@ final class DayGamesScreen {
         boolean score=g.complete||g.state.equals("in");
         String kickoff=results?shortDate.format(new Date(g.at))+(g.timeValid?" · "+hour.format(new Date(g.at)):""):score?(g.timeValid?hour.format(new Date(g.at)):"HOJE"):"HOJE";
         center(c,kickoff,b.centerX(),b.top+89,17,MUTED,false);
-        center(c,score?g.homeScore+"  –  "+g.awayScore:g.timeValid?hour.format(new Date(g.at)):"A definir",b.centerX(),b.top+130,score?40:42,TEXT,true);
+        center(c,score?DayGames.score(g,"  –  "):g.timeValid?hour.format(new Date(g.at)):"A definir",b.centerX(),b.top+130,score?40:42,TEXT,true);
         int color=g.state.equals("in")&&!g.complete?GREEN:DayGames.unavailable(g)?AMBER:MUTED;
         center(c,DayGames.status(g,System.currentTimeMillis()),b.centerX(),b.top+200,22,color,true);
         if((g.source.equals("soccer")||g.source.equals("nhl"))&&(g.complete||g.state.equals("in"))){scorers(c,g,true,b);scorers(c,g,false,b);}

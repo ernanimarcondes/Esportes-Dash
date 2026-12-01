@@ -138,7 +138,7 @@ final class LeagueDetailsScreen {
             logo(c,g.awayLogo,g.awayAbbr,new RectF(b.right-76,y,b.right-26,y+50));
             text(c,fit(g.home,27,260,true),b.left+92,y+33,27,TEXT,true);
             right(c,fit(g.away,27,260,true),b.right-92,y+33,27,TEXT,true);
-            String value=g.complete||g.state.equals("in")?g.homeScore+" – "+g.awayScore:g.timeValid?hour.format(new Date(g.at)):"A definir";
+            String value=g.complete||g.state.equals("in")?DayGames.score(g," – "):g.timeValid?hour.format(new Date(g.at)):"A definir";
             center(c,value,b.centerX(),y+32,29,g.state.equals("in")&&!g.complete?accent:TEXT,true);
             if(i==0)line(c,b.left+26,y+67,b.right-26,y+67,borderColor);
         }
@@ -179,7 +179,7 @@ final class LeagueDetailsScreen {
             text(c,gameDate(g.at),x+20,y-3,18,MUTED,false);text(c,g.timeValid?hour.format(new Date(g.at)):"A confirmar",x+20,y+19,18,TEXT,false);
             logo(c,g.homeLogo,g.homeAbbr,new RectF(x+144,y-24,x+188,y+20));logo(c,g.awayLogo,g.awayAbbr,new RectF(x+836,y-24,x+880,y+20));
             text(c,fit(g.home,26,202,true),x+202,y+6,26,TEXT,true);right(c,fit(g.away,26,250,true),x+820,y+6,26,TEXT,true);
-            String value=g.complete||g.state.equals("in")?g.homeScore+" – "+g.awayScore:g.timeValid?hour.format(new Date(g.at)):"A definir";
+            String value=g.complete||g.state.equals("in")?DayGames.score(g," – "):g.timeValid?hour.format(new Date(g.at)):"A definir";
             center(c,value,x+472,y+1,26,TEXT,true);
             center(c,DayGames.status(g,System.currentTimeMillis()),x+472,y+22,15,g.state.equals("in")&&!g.complete?accent:MUTED,false);
         }

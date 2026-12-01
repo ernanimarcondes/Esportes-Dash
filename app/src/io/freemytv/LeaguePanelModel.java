@@ -50,7 +50,7 @@ final class LeaguePanelModel {
         return games.subList(from,to);
     }
     private static String team(String id,String abbr,String name){return !id.isEmpty()?id:!abbr.isEmpty()?abbr:name;}
-    private static boolean newer(SportsFeedParser.Game game,SportsFeedParser.Game old){
+    static boolean newer(SportsFeedParser.Game game,SportsFeedParser.Game old){
         // Calendar endpoints can lag behind the live scoreboard; never downgrade a final/live game to pregame.
         if(game.complete!=old.complete)return game.complete;
         if(!DayGames.unavailable(game)&&!DayGames.unavailable(old)&&!game.state.equals(old.state)){

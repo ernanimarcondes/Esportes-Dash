@@ -24,6 +24,10 @@ final class DayGames {
     static int pages(int count,int perPage){perPage=Math.max(1,perPage);return Math.max(1,(count+perPage-1)/perPage);}
     static int clamp(int page,int count){return clamp(page,count,PER_PAGE);}
     static int clamp(int page,int count,int perPage){return Math.max(0,Math.min(page,pages(count,perPage)-1));}
+    static String score(SportsFeedParser.Game game,String separator){
+        return validScore(game.homeScore)&&validScore(game.awayScore)?game.homeScore+separator+game.awayScore:"—";
+    }
+    private static boolean validScore(String value){return value!=null&&value.matches("[0-9]+(?:\\.[0-9]+)?");}
     static String status(SportsFeedParser.Game g,long now){
         if(g.complete)return "Encerrado";
         if(g.status.contains("POSTPONED"))return "Adiado";
